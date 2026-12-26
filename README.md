@@ -1,5 +1,12 @@
 # `lab-mcp-gateway-audit`
 
+![License](https://img.shields.io/github/license/chrismalloycodes/lab-mcp-gateway-audit)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)
+![Docker](https://img.shields.io/badge/Docker-127.0.0.1%20only-2496ED)
+![Tests](https://img.shields.io/badge/tests-make_test-success)
+![Educational Lab](https://img.shields.io/badge/purpose-educational-orange)
+
 Local-first simulation repository for the **2026-12-25 MCP Gateway AuthZ & Tool-Hash Pinning Audit Playbook**, built around the fictional Series B client **Green Monkey Town**.
 
 > **Purpose & Safety Notice**
