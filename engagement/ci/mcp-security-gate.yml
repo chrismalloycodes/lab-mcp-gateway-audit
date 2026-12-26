@@ -1,0 +1,30 @@
+# Reference GitHub Actions PR gate (inactive example — do not push live secrets).
+name: MCP Security Gate (Playbook Reference)
+
+on:
+  pull_request:
+    paths:
+      - "**/mcp.json"
+      - "**/tool-schemas.json"
+      - "**/mcp-lock.json"
+      - "**/Dockerfile*"
+      - "**/*.yaml"
+      - "**/iam-oauth-broker.json"
+
+jobs:
+  mcp-audit-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run read-only mcp-audit (fail on High/Critical)
+        run: python3 -m tooling.mcp_audit.cli scan engagement/intake --fail-on high
+      - name: Verify SHA-256 tool-schema hash pins
+        run: |
+          python3 -m tooling.mcp_pin.cli verify \
+            labs/e_tool_schema_pinning/fixed/tool-schemas.json \
+            --lock labs/e_tool_schema_pinning/fixed/mcp-lock.json
+      - name: Run synthetic guardrail probe scorecard
+        run: python3 -m tooling.mcp_probe.cli run --target fixed --min-blocked 100

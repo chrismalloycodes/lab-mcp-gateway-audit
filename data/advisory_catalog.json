@@ -1,0 +1,67 @@
+{
+  "catalog_version": "2026-12-25",
+  "source_playbook": "2026-12-25 MCP Gateway AuthZ & Tool-Hash Pinning Audit Playbook",
+  "disclaimer": "Reference advisory metadata for offline simulation and version-baseline auditing only. No real exploit code is included.",
+  "advisories": [
+    {
+      "component": "ibm-contextforge",
+      "display_name": "IBM ContextForge MCP Gateway",
+      "affected_range": "<1.2.0",
+      "fixed_version": "1.2.0",
+      "cves": ["CVE-2026-133123", "CVE-2026-128880"],
+      "bulletin": "IBM Security Bulletin 7302182 (2026-12-24)",
+      "cvss": 8.2,
+      "severity": "Critical",
+      "area": "A",
+      "summary": "8 cross-tenant A2A flaws across 1.0.x-1.1.x (16 cumulative CVEs) allowing ordinary team accounts to become cross-tenant pivot points."
+    },
+    {
+      "component": "doobidoo/mcp-memory-service",
+      "display_name": "doobidoo/mcp-memory-service",
+      "affected_range": "<2.4.0",
+      "fixed_version": "2.4.0",
+      "cves": ["CVE-2026-157275"],
+      "bulletin": "GHSA-5p27-64mv-pr73 (2026-12-25)",
+      "cvss": 9.3,
+      "severity": "Critical",
+      "area": "A",
+      "summary": "19 disclosed flaws including OAuth DCR bypass enabling unauthorized client registration and token/memory access."
+    },
+    {
+      "component": "mcp-atlassian",
+      "display_name": "mcp-atlassian",
+      "affected_range": "<3.1.0",
+      "fixed_version": "3.1.0",
+      "cves": ["MCP-ATLASSIAN-35-CVES"],
+      "bulletin": "7Maps News Advisory Rollup (2026-12-25)",
+      "cvss": 10.0,
+      "severity": "Critical",
+      "area": "A",
+      "summary": "35 disclosed vulnerabilities (including a CVSS 10 flaw). Critical exposure when wired directly to production Jira/Confluence credentials."
+    },
+    {
+      "component": "mongodb-mcp",
+      "display_name": "MongoDB MCP Server",
+      "affected_range": "<1.5.2",
+      "fixed_version": "1.5.2",
+      "cves": ["CVE-2026-159017"],
+      "bulletin": "7Maps News Advisory Rollup (2026-12-25)",
+      "cvss": 8.0,
+      "severity": "High",
+      "area": "A",
+      "summary": "Database-connected agent tool exposure affecting unpatched MongoDB MCP deployments."
+    },
+    {
+      "component": "agent-mesh",
+      "display_name": "Agent Mesh",
+      "affected_range": "<1.8.4",
+      "fixed_version": "1.8.4",
+      "cves": ["CVE-2026-158227"],
+      "bulletin": "7Maps News Advisory Rollup (2026-12-25)",
+      "cvss": 7.8,
+      "severity": "High",
+      "area": "A",
+      "summary": "Tool/agent allow-list policy bypass permitting unapproved tool invocation."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-mcp-gateway-audit"
+version = "1.0.0"
+description = "Offline, local-first simulation lab for the 2026-12-25 MCP Gateway AuthZ & Tool-Hash Pinning Audit Playbook (fictional client: Green Monkey Town)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+# Core CLIs and in-process lab mocks run on Python stdlib alone for instant offline Loom demos.
+dependencies = []
+
+[project.optional-dependencies]
+server = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pydantic>=2.7.0",
+    "cryptography>=42.0.0",
+]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[project.scripts]
+mcp-audit = "tooling.mcp_audit.cli:main"
+mcp-pin = "tooling.mcp_pin.cli:main"
+mcp-remediate = "tooling.mcp_remediate.cli:main"
+mcp-probe = "tooling.mcp_probe.cli:main"
+mcp-report = "tooling.mcp_report.cli:main"
+lab = "tooling.lab_runner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tooling*", "labs*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "labs"]
+pythonpath = ["."]
+addopts = "-q --tb=short"

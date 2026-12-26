@@ -1,0 +1,14 @@
+{
+  "name": "lab-mcp-gateway-audit-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root Node.js helper scripts for the local @greenmonkeytown/mcp-mock npx simulation server.",
+  "workspaces": [
+    "mocks/node_mcp_server"
+  ],
+  "scripts": {
+    "mock:vuln": "node mocks/node_mcp_server/index.mjs --mode=vulnerable",
+    "mock:fixed": "node mocks/node_mcp_server/index.mjs --mode=fixed",
+    "mock:test": "node mocks/node_mcp_server/self-test.mjs"
+  }
+}

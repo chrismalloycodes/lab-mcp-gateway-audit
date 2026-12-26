@@ -1,0 +1,7 @@
+# Sanitized Helm values snippet — Green Monkey Town
+image:
+  repository: ghcr.io/greenmonkeytown/mcp-runner
+  tag: latest
+dcr:
+  enabled: true
+  registrationKeySecretRef: ""

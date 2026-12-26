@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "ibm-contextforge": {"command": "uvx", "args": ["ibm-contextforge==1.1.2"]},
+    "shadow-slack-bot": {"command": "npx", "args": ["@greenmonkeytown/mcp-mock@1.2.0"]}
+  }
+}

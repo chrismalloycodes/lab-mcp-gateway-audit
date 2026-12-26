@@ -1,0 +1,9 @@
+{
+  "issuer": "https://auth.greenmonkeytown.invalid",
+  "dcr_enabled": true,
+  "MCP_DCR_REGISTRATION_KEY": "",
+  "dcr_endpoint_exposure": "public",
+  "allowed_redirect_uris": ["https://*.greenmonkeytown.invalid/callback"],
+  "allow_unverified_metadata": true,
+  "token_ttl_minutes": 1440
+}

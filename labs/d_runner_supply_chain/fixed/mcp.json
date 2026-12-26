@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": ["--locked", "mcp-atlassian==3.1.0"]
+    },
+    "gmt-node-mock": {
+      "command": "npx",
+      "args": ["--offline", "--package-lock-only", "@greenmonkeytown/mcp-mock@1.2.0"]
+    }
+  },
+  "registry_policy": {
+    "source": "internal-mirror.greenmonkeytown.internal",
+    "allowlist_enforced": true
+  }
+}

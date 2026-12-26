@@ -1,0 +1,10 @@
+{
+  "sample_event": {
+    "timestamp": "2026-12-25T10:00:00Z",
+    "caller_id": "svc-agent-canopy@greenmonkeytown.invalid",
+    "tenant_id": "tenant-alpha",
+    "tool_name": "list_tickets",
+    "schema_hash": "sha256:00locked0000pin1",
+    "decision": "allow"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@greenmonkeytown/mcp-mock",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only synthetic MCP JSON-RPC mock server for npx runner & tool-hash pinning simulations (Green Monkey Town).",
+  "bin": {
+    "gmt-mcp-mock": "./index.mjs"
+  },
+  "scripts": {
+    "start": "node ./index.mjs",
+    "test": "node ./self-test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

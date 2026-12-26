@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gmt-mcp-runner
+spec:
+  template:
+    spec:
+      containers:
+        - name: runner
+          image: ghcr.io/greenmonkeytown/mcp-runner@sha256:4c2a1b0e9d8f000000000000000000000000000000000000000000000000abcd
+          env:
+            - name: REGISTRY_MIRROR
+              value: "https://registry.greenmonkeytown.internal"
+# registry_mirror: internal-proxy (allowlist: true)

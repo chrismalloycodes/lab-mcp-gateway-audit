@@ -1,0 +1,8 @@
+{
+  "mode": "http_path_only",
+  "enforce_tenant_claim_per_call": false,
+  "inspect_jsonrpc_tool_name": false,
+  "allowlist_enforcement": "client_supplied",
+  "accepted_audiences": ["*"],
+  "allow_wildcard_scopes": true
+}

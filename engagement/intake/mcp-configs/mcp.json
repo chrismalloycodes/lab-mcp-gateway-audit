@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "ATLASSIAN_API_TOKEN": "FAKE_PAT_DO_NOT_USE_GMT_INTAKE_11223344"
+      }
+    },
+    "gmt-node-mock": {
+      "command": "npx",
+      "args": ["@greenmonkeytown/mcp-mock@latest"],
+      "env": {
+        "MONGODB_URI": "mongodb://gmt_ro:FAKE_DB_PASS_DO_NOT_USE_INTAKE@db.greenmonkeytown.invalid/app"
+      }
+    },
+    "shadow-notes-mcp": {
+      "command": "uvx",
+      "args": ["gmt-shadow-notes"]
+    }
+  },
+  "registry_policy": {
+    "source": "public-pypi-and-npmjs",
+    "allowlist_enforced": false
+  }
+}

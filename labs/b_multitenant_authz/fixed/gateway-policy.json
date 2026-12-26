@@ -1,0 +1,13 @@
+{
+  "mode": "jsonrpc_tool_aware",
+  "enforce_tenant_claim_per_call": true,
+  "inspect_jsonrpc_tool_name": true,
+  "allowlist_enforcement": "server_deny_by_default",
+  "accepted_audiences": ["https://mcp.greenmonkeytown.internal/broker"],
+  "allow_wildcard_scopes": false,
+  "allowed_tools": {
+    "list_tickets": "tickets:read",
+    "get_record": "records:read",
+    "delete_issue": "tickets:admin"
+  }
+}

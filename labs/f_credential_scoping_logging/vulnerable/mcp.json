@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": ["--locked", "mcp-atlassian==3.1.0"],
+      "env": {
+        "ATLASSIAN_API_TOKEN": "FAKE_PAT_DO_NOT_USE_GMT_ATLASSIAN_99887766",
+        "MONGODB_URI": "mongodb://gmt_admin:FAKE_DB_PASS_DO_NOT_USE_99@db.greenmonkeytown.invalid/prod"
+      }
+    }
+  }
+}

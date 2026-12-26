@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gmt-contextforge-gateway
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: gateway
+          image: ghcr.io/greenmonkeytown/contextforge-wrapper:latest
+# registry_mirror: public (allowlist: false)

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": ["mcp-atlassian"]
+    },
+    "gmt-node-mock": {
+      "command": "npx",
+      "args": ["@greenmonkeytown/mcp-mock@latest"]
+    }
+  },
+  "registry_policy": {
+    "source": "public-pypi-and-npmjs",
+    "allowlist_enforced": false
+  }
+}

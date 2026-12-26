@@ -1,0 +1,4 @@
+date,client,check_area,pain_point,repeated_script,orgs_confirmed,sidecar_gate_status,notes
+2026-12-25,Green Monkey Town (sim),C,Open OAuth DCR (MCP_DCR_REGISTRATION_KEY unset),mcp-audit area_c_dcr,1,Below 3-org gate,Monitor Q1 2027 native defaults
+2026-12-25,Green Monkey Town (sim),D,Unpinned uvx/npx runner drift (15 sets / 5 wks),mcp-audit area_d_runners,1,Below 3-org gate,Common quick win during sprint
+2026-12-25,Green Monkey Town (sim),E,No SHA-256 tool-description hash pinning,mcp-pin lock/verify/diff,1,Below 3-org gate,Re-evaluate $199-$499/mo sidecar proxy after 3+ orgs confirm

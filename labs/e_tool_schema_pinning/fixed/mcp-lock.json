@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "source": "tool-schemas.json",
+  "tools": {
+    "list_tickets": "sha256:88a3ea9829442dcd0796edf5af3bca7d16bdc1b0423c49f5f6878a8d48a4a428"
+  }
+}

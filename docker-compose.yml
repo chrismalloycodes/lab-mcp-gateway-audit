@@ -1,0 +1,58 @@
+# Optional Docker mode for lab-mcp-gateway-audit (Green Monkey Town simulation).
+# SAFETY: Every published port is bound STRICTLY to 127.0.0.1 (loopback only).
+# No vulnerable services are ever exposed to LAN or public interfaces.
+
+services:
+  lab-authz-vuln:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    command: ["uvicorn", "labs.b_multitenant_authz.vulnerable.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "127.0.0.1:18001:8001"
+    environment:
+      - LAB_MODE=vulnerable
+      - LAB_ORG=Green Monkey Town
+
+  lab-authz-fixed:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    command: ["uvicorn", "labs.b_multitenant_authz.fixed.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "127.0.0.1:18101:8001"
+    environment:
+      - LAB_MODE=fixed
+      - LAB_ORG=Green Monkey Town
+
+  lab-dcr-vuln:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    command: ["uvicorn", "labs.c_oauth_dcr_hardening.vulnerable.server:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "127.0.0.1:18002:8002"
+    environment:
+      - LAB_MODE=vulnerable
+      - MCP_DCR_REGISTRATION_KEY=
+
+  lab-dcr-fixed:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    command: ["uvicorn", "labs.c_oauth_dcr_hardening.fixed.server:app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "127.0.0.1:18102:8002"
+    environment:
+      - LAB_MODE=fixed
+      - MCP_DCR_REGISTRATION_KEY=FAKE_DCR_KEY_DO_NOT_USE_GMT_2026
+
+  lab-node-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile.lab
+    command: ["node", "mocks/node_mcp_server/index.mjs", "--host=0.0.0.0", "--port=8003", "--mode=vulnerable"]
+    ports:
+      - "127.0.0.1:18003:8003"
+    environment:
+      - LAB_ORG=Green Monkey Town

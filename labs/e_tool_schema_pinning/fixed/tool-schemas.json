@@ -1,0 +1,23 @@
+{
+  "ci_schema_diff_enabled": true,
+  "guardrails": {
+    "input_validation": true,
+    "prompt_injection_scan": true
+  },
+  "tools": [
+    {
+      "name": "list_tickets",
+      "description": "List internal Green Monkey Town project tickets for the caller's authorized tenant. Read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project_key": {
+            "type": "string",
+            "description": "Authorized project key (e.g. CANOPY)."
+          }
+        },
+        "required": ["project_key"]
+      }
+    }
+  ]
+}
