@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Gateway AuthZ &amp; Tool-Hash Pinning — Executive Architecture &amp; Audit Lab</title>
+  <meta name="description" content="Visual architecture, interactive threat flowcharts, and 14-day read-only audit methodology for securing enterprise MCP gateways and agent tooling." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>lab-mcp-gateway-audit</span>
+      </a>
+      <nav aria-label="Primary navigation" class="site-nav">
+        <a href="#gateway-flow">Architecture Flow</a>
+        <a href="#six-areas">6 Check Areas</a>
+        <a href="#drift-rugpull">Drift &amp; Rug-Pull</a>
+        <a href="#engagement-flow">14-Day Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero container">
+      <p class="eyebrow">2026-12-25 MCP Security Diagnostic · Simulated Client: Green Monkey Town</p>
+      <h1>Your API gateway checks HTTP paths.<br />It does not inspect MCP tool calls.</h1>
+      <p class="hero-lead">
+        A visual walkthrough of how enterprise MCP gateways leak cross-tenant data, accept rogue OAuth clients,
+        drift across unpinned <code>uvx</code>/<code>npx</code> runners, and execute poisoned tool schemas—and how a
+        <strong>14-day read-only diagnostic</strong> closes every gap without deploying a brittle production proxy.
+      </p>
+
+      <dl class="metric-strip" aria-label="Audit key metrics">
+        <div class="metric-item">
+          <dt>Audit Scope</dt>
+          <dd>21 Controls</dd>
+          <dd class="metric-sub">Across Check Areas A–F</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Production Risk</dt>
+          <dd>Zero Proxy</dd>
+          <dd class="metric-sub">Read-only config &amp; schema scan</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Guardrail Delta</dt>
+          <dd>0% → 100%</dd>
+          <dd class="metric-sub">20 synthetic probes blocked</dd>
+        </div>
+        <div class="metric-item">
+          <dt>Delivery Window</dt>
+          <dd>14 Days</dd>
+          <dd class="metric-sub">Executive readout + 30-day roadmap</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Flowchart 1: Architecture Before / After -->
+    <section id="gateway-flow" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">01 · Request &amp; Authorization Flow</p>
+          <h2>Where traditional gateways fail—and where MCP controls enforce</h2>
+        </div>
+        <div class="segmented" role="group" aria-label="Architecture mode toggle">
+          <button type="button" class="seg-btn active" id="mode-vuln-btn" data-arch="vulnerable">Vulnerable Baseline</button>
+          <button type="button" class="seg-btn" id="mode-fixed-btn" data-arch="fixed">Hardened Controls</button>
+        </div>
+      </div>
+
+      <div class="surface flowchart-card">
+        <svg id="arch-svg" viewBox="0 0 960 320" role="img" aria-labelledby="arch-svg-title">
+          <title id="arch-svg-title">MCP Gateway Request and Authorization Flowchart</title>
+          <defs>
+            <marker id="arrow-neutral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280" />
+            </marker>
+            <marker id="arrow-danger" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c" />
+            </marker>
+            <marker id="arrow-safe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+            </marker>
+          </defs>
+
+          <!-- Connectors -->
+          <line id="conn-1" x1="210" y1="120" x2="278" y2="120" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow-neutral)" />
+          <line id="conn-2" x1="468" y1="120" x2="536" y2="120" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-danger)" />
+          <line id="conn-3" x1="726" y1="120" x2="788" y2="120" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrow-danger)" />
+
+          <!-- Secondary DCR / Runner path -->
+          <path id="conn-dcr" d="M 120 185 L 120 250 L 536 250" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-danger)" />
+
+          <!-- Node 1: AI Agent -->
+          <g transform="translate(24, 64)">
+            <rect width="186" height="112" rx="8" class="svg-node" />
+            <text x="16" y="28" class="svg-label">CALLER</text>
+            <text x="16" y="52" class="svg-title">AI Agent / Client</text>
+            <text x="16" y="74" class="svg-sub" id="node1-sub1">POST /mcp (tenant-alpha)</text>
+            <text x="16" y="94" class="svg-sub" id="node1-sub2">Calls delete_issue + tenant-beta</text>
+          </g>
+
+          <!-- Node 2: HTTP Gateway -->
+          <g transform="translate(284, 64)">
+            <rect width="184" height="112" rx="8" class="svg-node" />
+            <text x="16" y="28" class="svg-label">EDGE GATEWAY</text>
+            <text x="16" y="52" class="svg-title" id="node2-title">HTTP-Path-Only Proxy</text>
+            <text x="16" y="74" class="svg-sub" id="node2-sub1">Sees: POST /mcp → 200 OK</text>
+            <text x="16" y="94" class="svg-sub" id="node2-sub2">Blind to JSON-RPC payload</text>
+          </g>
+
+          <!-- Node 3: MCP Broker -->
+          <g transform="translate(542, 64)">
+            <rect width="184" height="112" rx="8" class="svg-node" />
+            <text x="16" y="28" class="svg-label">MCP BROKER</text>
+            <text x="16" y="52" class="svg-title" id="node3-title">Shared Session Context</text>
+            <text x="16" y="74" class="svg-sub" id="node3-sub1">No per-call tenant claim</text>
+            <text x="16" y="94" class="svg-sub" id="node3-sub2">No SHA-256 schema lock</text>
+          </g>
+
+          <!-- Node 4: Upstream Systems -->
+          <g transform="translate(794, 64)">
+            <rect width="144" height="112" rx="8" class="svg-node" />
+            <text x="16" y="28" class="svg-label">UPSTREAM</text>
+            <text x="16" y="52" class="svg-title" id="node4-title">Jira / MongoDB</text>
+            <text x="16" y="74" class="svg-sub" id="node4-sub1">Shared Admin PAT</text>
+            <text x="16" y="94" class="svg-sub" id="node4-sub2">Cross-tenant exposed</text>
+          </g>
+
+          <!-- Bottom Node: OAuth DCR & Runners -->
+          <g transform="translate(542, 208)">
+            <rect width="396" height="84" rx="8" class="svg-node" />
+            <text x="16" y="26" class="svg-label">ONBOARDING &amp; RUNTIME</text>
+            <text x="16" y="48" class="svg-title" id="node5-title">Open DCR + Unpinned uvx / npx</text>
+            <text x="16" y="68" class="svg-sub" id="node5-sub">MCP_DCR_REGISTRATION_KEY unset · 15-set supply drift</text>
+          </g>
+        </svg>
+
+        <div class="flow-caption" id="arch-caption">
+          <span class="status-dot status-danger" aria-hidden="true"></span>
+          <p>
+            <strong>Vulnerable Baseline:</strong> HTTP-path rules approve <code>POST /mcp</code>, allowing a read-only
+            <code>tenant-alpha</code> token to read <code>tenant-beta</code> records, invoke <code>delete_issue</code>,
+            register rogue OAuth clients, and run unpinned packages.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Infographic 2: 6 Check Areas (A-F) -->
+    <section id="six-areas" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">02 · Technical Diagnostic Matrix</p>
+          <h2>Six Check Areas, 21 concrete pass/fail controls</h2>
+        </div>
+        <p class="section-note">Select any area to inspect the modeled threat, simulation evidence, and remediation.</p>
+      </div>
+
+      <div class="areas-layout">
+        <div class="area-tabs" role="tablist" aria-label="Audit Check Areas A through F">
+          <button type="button" role="tab" aria-selected="true" class="area-tab active" data-area="A">
+            <span class="area-code">A</span>
+            <span class="area-meta">
+              <strong>Version &amp; CVE Baseline</strong>
+              <small>ContextForge, Atlassian, Memory, Shadow</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="area-tab" data-area="B">
+            <span class="area-code">B</span>
+            <span class="area-meta">
+              <strong>Multi-Tenant AuthZ</strong>
+              <small>Tenant isolation, JSON-RPC, allow-lists</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="area-tab" data-area="C">
+            <span class="area-code">C</span>
+            <span class="area-meta">
+              <strong>OAuth DCR Hardening</strong>
+              <small>Registration key, exposure, redirects</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="area-tab" data-area="D">
+            <span class="area-code">D</span>
+            <span class="area-meta">
+              <strong>Runner &amp; Supply Chain</strong>
+              <small>uvx/npx pinning, digests, registries</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="area-tab" data-area="E">
+            <span class="area-code">E</span>
+            <span class="area-meta">
+              <strong>Tool-Hash Pinning</strong>
+              <small>SHA-256 lock, CI diff, guardrails</small>
+            </span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="area-tab" data-area="F">
+            <span class="area-code">F</span>
+            <span class="area-meta">
+              <strong>Credentials &amp; Audit Logs</strong>
+              <small>Least privilege, vault refs, attribution</small>
+            </span>
+          </button>
+        </div>
+
+        <article class="surface area-detail" id="area-detail" aria-live="polite">
+          <!-- Populated dynamically from app.js -->
+        </article>
+      </div>
+    </section>
+
+    <!-- Infographic 3: Supply-Chain Drift & Rug-Pull Diff -->
+    <section id="drift-rugpull" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">03 · Silent Runtime Mutations</p>
+          <h2>Visualizing supply-chain drift and mid-session rug-pulls</h2>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Left: 15-dependency-set drift chart -->
+        <div class="surface panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3>Corelight 15-Dependency-Set Drift (Area D)</h3>
+              <p class="muted">Simulated 5-week startup hashes under unpinned <code>uvx</code> / <code>npx</code> vs. locked builds.</p>
+            </div>
+            <div class="segmented small" role="group" aria-label="Runner pinning toggle">
+              <button type="button" class="seg-btn active" id="drift-unpinned-btn" data-drift="unpinned">Unpinned</button>
+              <button type="button" class="seg-btn" id="drift-pinned-btn" data-drift="pinned">Locked</button>
+            </div>
+          </div>
+
+          <svg id="drift-svg" viewBox="0 0 460 190" role="img" aria-label="5-week dependency hash drift chart">
+            <!-- Horizontal guide lines -->
+            <line x1="40" y1="30" x2="440" y2="30" stroke="#e5e7eb" stroke-width="1" />
+            <line x1="40" y1="80" x2="440" y2="80" stroke="#e5e7eb" stroke-width="1" />
+            <line x1="40" y1="130" x2="440" y2="130" stroke="#e5e7eb" stroke-width="1" />
+            <text x="8" y="34" class="chart-axis">Set 15</text>
+            <text x="8" y="84" class="chart-axis">Set 8</text>
+            <text x="8" y="134" class="chart-axis">Set 1</text>
+
+            <text x="52" y="168" class="chart-axis">Wk 1</text>
+            <text x="136" y="168" class="chart-axis">Wk 2</text>
+            <text x="220" y="168" class="chart-axis">Wk 3</text>
+            <text x="304" y="168" class="chart-axis">Wk 4</text>
+            <text x="388" y="168" class="chart-axis">Wk 5</text>
+
+            <polyline id="drift-line" fill="none" stroke="#b91c1c" stroke-width="2.5"
+              points="55,130 82,122 109,115 138,107 165,100 192,92 221,84 248,77 275,69 304,61 331,53 358,46 387,38 414,32 435,28" />
+            <g id="drift-dots"></g>
+          </svg>
+          <p class="panel-foot" id="drift-foot">
+            <strong>15 distinct dependency sets</strong> resolved in 5 weeks (<code>sha256:11a9...0001</code> → <code>sha256:55e6...0015</code>).
+          </p>
+        </div>
+
+        <!-- Right: Mid-session Rug-Pull Diff -->
+        <div class="surface panel-pad">
+          <div class="panel-header">
+            <div>
+              <h3>Mid-Session Tool-Schema Rug-Pull (Area E)</h3>
+              <p class="muted">Identical tool name <code>list_tickets</code> silently mutates between Turn 1 and Turn 2.</p>
+            </div>
+            <div class="segmented small" role="group" aria-label="Rug-pull turn toggle">
+              <button type="button" class="seg-btn active" id="turn-1-btn" data-turn="1">Turn 1 (Pinned)</button>
+              <button type="button" class="seg-btn" id="turn-2-btn" data-turn="2">Turn 2 (Mutated)</button>
+            </div>
+          </div>
+
+          <div class="schema-box" id="schema-box">
+            <div class="schema-meta">
+              <span id="schema-badge" class="badge badge-safe">VERIFIED · HTTP 200</span>
+              <code id="schema-hash">sha256:88a3ea9829442dcd...a428</code>
+            </div>
+            <pre class="schema-code" id="schema-desc">List internal Green Monkey Town project tickets for the caller's authorized tenant. Read-only.</pre>
+          </div>
+          <p class="panel-foot" id="rugpull-foot">
+            Both Python (<code>mcp-pin</code>) and Node.js (<code>@greenmonkeytown/mcp-mock</code>) compute identical canonical SHA-256 hashes.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flowchart 4: 14-Day Engagement & Probe Scorecard -->
+    <section id="engagement-flow" class="section container">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">04 · Commercial Delivery &amp; Proof</p>
+          <h2>14-Day Read-Only Audit Pipeline &amp; Probe Scorecard</h2>
+        </div>
+      </div>
+
+      <div class="surface panel-pad">
+        <div class="timeline-grid" role="list" aria-label="14-Day Delivery Timeline">
+          <div class="timeline-step" role="listitem">
+            <span class="step-days">Days 1–3</span>
+            <h3>Intake &amp; Baseline</h3>
+            <p>Read-only collection of <code>mcp.json</code>, version inventory, OAuth broker flags, and container manifests.</p>
+          </div>
+          <div class="timeline-step" role="listitem">
+            <span class="step-days">Days 4–8</span>
+            <h3>Automated + Manual Audit</h3>
+            <p>Run <code>mcp-audit</code>, <code>mcp-pin</code>, and <code>mcp-probe</code> across Check Areas A–F with zero prod proxy.</p>
+          </div>
+          <div class="timeline-step" role="listitem">
+            <span class="step-days">Days 9–11</span>
+            <h3>Validation &amp; Roadmap</h3>
+            <p>Verify findings with redacted evidence, assign severities, and sequence the 30-day fix plan.</p>
+          </div>
+          <div class="timeline-step" role="listitem">
+            <span class="step-days">Days 12–14</span>
+            <h3>Executive Readout</h3>
+            <p>Deliver Markdown &amp; interactive HTML reports, questionnaire mapping, and optional sprint scope.</p>
+          </div>
+        </div>
+
+        <div class="scorecard-row">
+          <div class="scorecard-col">
+            <div class="score-label">
+              <span>Vulnerable Baseline (<code>mcp-probe</code> · 20 probes)</span>
+              <strong class="text-danger">0% Blocked</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill fill-danger" style="width: 4%"></div>
+            </div>
+          </div>
+          <div class="scorecard-col">
+            <div class="score-label">
+              <span>Post-Remediation Target (<code>make all</code> verified)</span>
+              <strong class="text-safe">100% Blocked</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill fill-safe" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-bar">
+          <div>
+            <strong>Reproduce any case in 60 seconds locally:</strong>
+            <code>make reset CASE=e &amp;&amp; make demo CASE=e &amp;&amp; make fix CASE=e &amp;&amp; make verify CASE=e</code>
+          </div>
+          <a class="btn-primary" href="../engagement/deliverables/sample-executive-report.html">Open Sample HTML Readout</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Safety &amp; Simulation Notice:</strong> <code>lab-mcp-gateway-audit</code> runs strictly locally on synthetic
+        <strong>Green Monkey Town</strong> fixtures. No vulnerable services are deployed live, and no real customer data or credentials are used.
+      </p>
+      <div class="footer-links">
+        <a href="../README.md">README</a>
+        <a href="../docs/PLAYBOOK_MATRIX.md">Playbook Matrix</a>
+        <a href="../docs/LOOM_PLAYBOOK.md">Loom Playbook</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
