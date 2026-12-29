@@ -1,0 +1,74 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site-checks:
+    name: Executive Site (site/) Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check site/app.js syntax
+        run: node --check site/app.js
+
+      - name: Verify site/index.html relative links and structure
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("site/index.html").read_text(encoding="utf-8")
+          assert len(re.findall(r"<h1\b", html)) == 1, "Expected exactly one <h1> in site/index.html"
+          assert "<title>" in html and "</title>" in html, "Expected <title> in site/index.html"
+
+          for attr in re.findall(r'(?:href|src)="([^"#][^"]*)"', html):
+              target = (Path("site") / attr).resolve()
+              assert target.exists(), f"Broken relative link in site/index.html: {attr} -> {target}"
+
+          print("PASS: site/index.html structure and all relative links verified.")
+          PY
+
+  lab-and-security-checks:
+    name: Lab Suite, Probe Scorecard & Hash-Pinning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Python unit tests and Node.js mock self-test
+        run: make test
+
+      - name: Verify all 6 labs (reset -> fix -> verify)
+        run: make all
+
+      - name: Enforce 100% blocked rate on fixed target (mcp-probe)
+        run: python3 -m tooling.mcp_probe.cli run --target fixed --min-blocked 100
+
+      - name: Verify SHA-256 tool-schema hash pins (mcp-pin)
+        run: |
+          python3 -m tooling.mcp_pin.cli verify \
+            labs/e_tool_schema_pinning/fixed/tool-schemas.json \
+            --lock labs/e_tool_schema_pinning/fixed/mcp-lock.json
